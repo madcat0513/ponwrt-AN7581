@@ -58,6 +58,13 @@ if [ -f /etc/init.d/maofan-collector ]; then
     chmod 0755 /etc/init.d/maofan-collector 2>/dev/null || true
     /etc/init.d/maofan-collector enable 2>/dev/null || true
 fi
+if [ -f /etc/config/maofan ]; then
+    mf_int="$(uci -q get maofan.main.interval)"
+    if [ -z "$mf_int" ] || [ "$mf_int" = "3" ]; then
+        uci -q set maofan.main.interval='10'
+        uci -q commit maofan
+    fi
+fi
 chmod -x /usr/libexec/rpcd/luci.airoha_npu.bak 2>/dev/null || true
 
 # 1.3 预置单线复用异 VLAN IPTV 桥接与端口隔离 (pon0.45 IGMP 上行 + pon0.50 组播下行)
@@ -172,7 +179,7 @@ if [ -f /etc/crontabs/root ] && grep -q "npu-p7-watchdog.sh" /etc/crontabs/root 
     sed -i '/npu-p7-watchdog\.sh/d' /etc/crontabs/root 2>/dev/null || true
 fi
 chmod +x /usr/libexec/mt7916-cpu-affinity.sh /etc/hotplug.d/net/99-mt7916-cpu-affinity /etc/hotplug.d/net/50-fw4-bridge-reload /etc/hotplug.d/net/55-fw4-pppoe-reload /etc/hotplug.d/iface/55-fw4-offload-check /usr/libexec/fw4-offload-check.sh /usr/libexec/ponwrt-net-tuning.sh /usr/libexec/honk-ppe-gate.sh /usr/libexec/awavenue-ads.sh /etc/hotplug.d/net/98-ponwrt-net /etc/hotplug.d/iface/98-ponwrt-tuning 2>/dev/null || true
-chmod +x /etc/hotplug.d/iface/95-iptv-m3u-ip 2>/dev/null || true
+chmod +x /etc/hotplug.d/iface/95-iptv-m3u-ip /etc/hotplug.d/iface/96-airoha-hwqos /usr/libexec/airoha-hwqos.sh /etc/init.d/airoha-hwqos 2>/dev/null || true
 
 LAN_IP=$(uci -q get network.lan.ipaddr | cut -d/ -f1)
 if [ -n "$LAN_IP" ] && [ -f /www/iptv.m3u ]; then
@@ -204,11 +211,11 @@ elif [ -x /usr/sbin/restore-fiberhome-pon.sh ] && [ ! -s /etc/config/pon ] && [ 
     /usr/sbin/restore-fiberhome-pon.sh 2>/dev/null || true
 fi
 
-# 10. CPU 满频 performance (1.2GHz) 调度与轻量化内存释放
-if [ -f /etc/config/cpufreq ]; then
+# 10. CPU 按需变频 ondemand (500MHz~1.2GHz) 幂等默认（不覆盖用户自定义调频策略）与轻量化内存释放
+if [ -f /etc/config/cpufreq ] && [ -z "$(uci -q get cpufreq.cpufreq.governor0)" ]; then
     uci -q batch <<'UCIEOF'
 set cpufreq.cpufreq=settings
-set cpufreq.cpufreq.governor0='performance'
+set cpufreq.cpufreq.governor0='ondemand'
 set cpufreq.cpufreq.minfreq0='500000'
 set cpufreq.cpufreq.maxfreq0='1200000'
 set cpufreq.global=settings

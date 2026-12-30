@@ -208,6 +208,13 @@ if [ -d "./feeds/pon_userspace" ] && [ -f "$TOP_DIR/patches/14-pon-userspace-omc
     ./scripts/feeds install -p pon_userspace -f || true
 fi
 
+if [ -d "./feeds/pon_userspace" ] && [ -f "$TOP_DIR/patches/17-pon-userspace-omci-live-sff8472-and-me350-defaults.patch" ]; then
+    if ! grep -q "parse_frontend_telemetry" "./feeds/pon_userspace/airoha-pon-daemons/src/src/omci/mib.rs" 2>/dev/null; then
+        apply_feed_patch "feeds/pon_userspace" "$TOP_DIR/patches/17-pon-userspace-omci-live-sff8472-and-me350-defaults.patch" "OMCI live SFF-8472 ANI-G telemetry & Huawei ME 350 stock defaults to pon_userspace" "required"
+    fi
+    ./scripts/feeds install -p pon_userspace -f || true
+fi
+
 # 5.1 适配 immortalwrt/packages 移除 lang/rust：将 pon_userspace 的 Rust 包迁移至核心 include/rust-package.mk
 if [ -d "./feeds/pon_userspace" ] && [ ! -f "./feeds/packages/lang/rust/rust-package.mk" ] && [ -f "./include/rust-package.mk" ]; then
     echo "--> Migrating pon_userspace Rust Makefiles to core include/rust-package.mk..."

@@ -26,7 +26,7 @@ start_service() {
 
   # 在 S80 启动实例前预先逐级开启 cgroup v2 memory 控制器：
   # memory.high=max 避免 26MiB 二进制页缓存触发内核软限流抖动，memory.max=96MiB 作为异常防泄漏保险丝，
-  # 常规内存由 Go 运行时 GOMEMLIMIT=24MiB + GOGC=25 温和控制。
+  # 常规内存由 Go 运行时 GOMEMLIMIT=48MiB + GOGC=50 温和控制（避免 24MiB 低于 ~30MiB 基线触发 GC 抖动）。
   if grep -qsw memory /sys/fs/cgroup/cgroup.controllers 2>/dev/null; then
     mkdir -p /sys/fs/cgroup/services/tailscale
     for cg in /sys/fs/cgroup /sys/fs/cgroup/services /sys/fs/cgroup/services/tailscale; do
@@ -45,8 +45,8 @@ start_service() {
 
   # Disable logging to log.tailscale.com
   procd_append_param env TS_NO_LOGS_NO_SUPPORT=true
-  procd_append_param env GOMEMLIMIT="24MiB"
-  procd_append_param env GOGC="25"
+  procd_append_param env GOMEMLIMIT="48MiB"
+  procd_append_param env GOGC="50"
   procd_append_param env GODEBUG="madvdontneed=1"
 
   # Set the port to listen on for incoming VPN packets.

@@ -175,7 +175,7 @@ cmd_update() {
 	for url in \
 		"https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/${fname}" \
 		"https://gcore.jsdelivr.net/gh/TG-Twilight/AWAvenue-Ads-Rule@main/Filters/${fname}" \
-		"https://ghfast.top/https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/${fname}"
+		"https://github.boki.moe/https://raw.githubusercontent.com/TG-Twilight/AWAvenue-Ads-Rule/main/Filters/${fname}"
 	do
 		if fetch_url "$url" "$raw_tmp" && [ -s "$raw_tmp" ]; then
 			if validate_and_install "$raw_tmp" 1; then
